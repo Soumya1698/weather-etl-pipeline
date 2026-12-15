@@ -14,5 +14,24 @@ services:
       interval: 5s
       retries: 10
 
+  airflow:
+    image: apache/airflow:3.3.0
+    command: standalone
+    env_file: .env
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      _PIP_ADDITIONAL_REQUIREMENTS: python-dotenv
+    ports: ["8080:8080"]
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./sql:/opt/airflow/sql
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pg_data:
